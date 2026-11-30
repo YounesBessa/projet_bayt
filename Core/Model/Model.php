@@ -32,17 +32,24 @@ class Model
         // On récupère les informations d'un formulaire
         // Ces informations sont dans le $_POST avec le name des input
 
+        // Les noms de colonnes viennent des clés du formulaire : on n'accepte que [a-zA-Z0-9_]
+        // et les valeurs passent par une requête préparée.
         $statement = "INSERT INTO $this->table (";
         $values = "VALUES (";
+        $params = [];
         foreach ($data as $key => $value) {
+            if (!preg_match('/^[a-zA-Z0-9_]+$/', $key)) {
+                continue;
+            }
             $statement .= $key . ",";
-            $values .= "'" . $value . "',";
+            $values .= "?,";
+            $params[] = ($value === '') ? null : $value; // champ optionnel vide => NULL
         }
         $statement = substr($statement, 0, -1) . ") ";
         $values = substr($values, 0, -1) . ")";
 
         $statement .= $values;
-        $this->db->postData($statement);
+        $this->db->postData($statement, $params);
 
     }
 
@@ -60,11 +67,12 @@ class Model
      * Récupère une ligne d'une table dans la BDD
      *
      * @param integer $id
-     * @return object
+     * @return object|null
      */
-    public function readOne(int $id): object
+    public function readOne(int $id): ?object
     {
-        return $this->db->getData("SELECT * FROM $this->table WHERE id = $id", true);
+        $result = $this->db->getData("SELECT * FROM $this->table WHERE id = ?", true, [$id]);
+        return $result ?: null;
     }
 
     /**
@@ -75,8 +83,8 @@ class Model
      */
     public function delete(int $id)
     {
-        $statement = "DELETE FROM $this->table WHERE id = $id";
-        $this->db->postData($statement);
+        $statement = "DELETE FROM $this->table WHERE id = ?";
+        $this->db->postData($statement, [$id]);
     }
 
     /**
@@ -87,16 +95,14 @@ class Model
      */
     public function getIdByMail(string $string)
     {
-        return $this->db->getData("SELECT id FROM $this->table WHERE email = '$string'");
+        return $this->db->getData("SELECT id FROM $this->table WHERE email = ?", false, [$string]);
     }
 
     public function update($loca)
     {
-        $user = $_SESSION['user'];
         $id = $_SESSION['user']['id'];
 
-        $statement = "UPDATE user_pro SET lat = ".$loca['lat'].", lon = ".$loca['lon']." WHERE id = '$id'";
-        var_dump($statement);
-         $this->db->postData($statement);
+        $statement = "UPDATE user_pro SET lat = ?, lon = ? WHERE id = ?";
+        $this->db->postData($statement, [$loca['lat'], $loca['lon'], $id]);
     }
 }

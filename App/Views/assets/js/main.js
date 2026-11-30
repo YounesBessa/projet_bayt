@@ -127,7 +127,7 @@ $.ajax({ // On récupère les infos en BDD
                 customPopup +=        '</div>';
                 customPopup +=        '<div class="popMidTelRight">';
                 customPopup +=          '<p>0'+e.tel_portable+'</p>';
-                                    if (e.tel_fixe != 0) { customPopup += '<p>0'+e.tel_fixe+'</p>'}
+                                    if (e.tel_fixe && e.tel_fixe != 0) { customPopup += '<p>0'+e.tel_fixe+'</p>'}
                 customPopup +=        '</div>';
                 customPopup +=      '</div>';
                 customPopup +=      '<div class="popBot">';

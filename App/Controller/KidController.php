@@ -11,6 +11,12 @@ class KidController extends Controller
     public function __construct()
     {
         $this->kidModel = new KidModel();
+
+        // Pages réservées aux utilisateurs connectés
+        if (!(new UserController())->isLogged()) {
+            header('Location: index.php?page=log');
+            die();
+        }
     }
 
     public function addKid($data)
@@ -36,10 +42,10 @@ class KidController extends Controller
             $errors = $this->validationText($errors, $nom, 'nom', 2, 25);
             $errors = $this->validationText($errors, $prenom, 'prenom', 2, 25);
             if (!empty($prob_medicaux)) {
-                $errors = $this->validationText($errors, $prenom, 'prob_medicaux', 5, 500);
+                $errors = $this->validationText($errors, $prob_medicaux, 'prob_medicaux', 5, 500);
             }
             if (!empty($allergies)) {
-                $errors = $this->validationText($errors, $prenom, 'allergies', 5, 500);
+                $errors = $this->validationText($errors, $allergies, 'allergies', 5, 500);
             }
             $errors = $this->validationText($errors, $personne_1, 'personne_1', 2, 25);
             if (!empty($personne_2)) {
@@ -78,8 +84,6 @@ class KidController extends Controller
 
             /*   0 ERREUR   */
             if (count($errors) === 0) {
-                var_dump('insertion');
-
                 $kid['user_id'] = $user_id;
                 // insertion BDD
                 $this->kidModel->create($kid);

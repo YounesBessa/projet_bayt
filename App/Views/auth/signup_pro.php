@@ -54,6 +54,9 @@
                 <option class="optSelect" value="assistantemater">Assistante Maternelle</option>
                 <option class="optSelect" value="babysitter">Baby-sitter</option>
             </select>
+            <span class="error"><?php if (!empty($errors['role'])) {
+                    echo $errors['role'];
+                } ?></span>
         </div>
 
 

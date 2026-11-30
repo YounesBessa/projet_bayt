@@ -23,11 +23,11 @@
 
 <div id="legende">
     <div class="color">
-        <div class="red cc"></div>
+        <div class="gold cc"></div>
         <p>Assistant(e) maternelle</p>
     </div>
     <div class="color">
-        <div class="gold cc"></div>
+        <div class="red cc"></div>
         <p>Crèche</p>
     </div>
     <div class="color">
