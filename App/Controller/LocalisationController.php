@@ -21,6 +21,11 @@ class LocalisationController extends Controller
 
     public function insert($data)
     {
+        // Seul un professionnel connecté peut enregistrer sa localisation
+        if (!(new UserController())->isLoggedPro()) {
+            http_response_code(403);
+            die();
+        }
         $lat = $data['lat'];
         $lon = $data['lon'];
         if (!empty($lat) && !empty($lon)) {
@@ -35,7 +40,7 @@ class LocalisationController extends Controller
 
     public function showJson()
     {
-        $data = $this->locaModel->ReadAll();
+        $data = $this->locaModel->readAllForMap();
         header("content-type: application/json");
         $json = json_encode($data, JSON_PRETTY_PRINT);
         if ($json) {

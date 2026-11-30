@@ -54,7 +54,7 @@ switch ($user->role) {
     <div>
         <a class="hoverSingle" href="tel:0<?= $user->tel_portable; ?>">0<?= $user->tel_portable; ?></a><br>
         <?php if ($user->tel_fixe) { ?>
-            <a class="hoverSingle" href="tel:0<?= $user->tel_fixe; ?>">0<?= $user->tel_portable; ?></a>
+            <a class="hoverSingle" href="tel:0<?= $user->tel_fixe; ?>">0<?= $user->tel_fixe; ?></a>
         <?php } ?>
     </div>
 

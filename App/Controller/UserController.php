@@ -18,7 +18,7 @@ class UserController extends Controller
     // FONCTIONS UTILES POUR TOUS
     public function showJson()
     {
-        $data = $this->userModelPro->ReadOne($data['id']);
+        $data = $this->userModelPro->ReadOne((int) ($_GET['id'] ?? 0));
         header("content-type: application/json");
         $json = json_encode($data, JSON_PRETTY_PRINT);
         if ($json) {
@@ -29,7 +29,11 @@ class UserController extends Controller
     }
 
     public function showSingle($data) {
-        $user = $this->userModelPro->ReadOne($data['id']);
+        $user = $this->userModelPro->ReadOne((int) ($data['id'] ?? 0));
+        if (empty($user)) {
+            header('Location: index.php');
+            die();
+        }
         $this->render('single',[
             'user' => $user
         ]);
@@ -112,6 +116,9 @@ class UserController extends Controller
             if (!empty($entreprise)) {
                 $errors = $this->validationText($errors, $entreprise, 'nom_entreprise', 2, 50);
             }
+            if (!in_array($role, ['creche', 'assistantemater', 'babysitter'], true)) {
+                $errors['role'] = 'Veuillez choisir une profession.';
+            }
 
 
             /*    VERIFICATION EMAIL     */
@@ -182,7 +189,7 @@ class UserController extends Controller
                             'email' => $user->email,
                             'prenom' => $user->prenom,
                             'nom' => $user->nom,
-                            'nom_entreprise' => $user->entreprise,
+                            'nom_entreprise' => $user->nom_entreprise,
                             'role' => $user->role,
                             'ip' => $_SERVER['REMOTE_ADDR'] // ::1
                         );

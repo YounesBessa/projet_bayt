@@ -23,11 +23,12 @@ class UserModelParent extends Model{
      * Récupère un utilisateur en fonction de son email
      *
      * @param string $email
-     * @return object
+     * @return object|null
      */
-    public function getUserByEmail(string $email):object
+    public function getUserByEmail(string $email): ?object
     {
-        $statement = "SELECT * FROM user_part WHERE email = '$email'";
-        return $this->db->getData($statement, true);
+        $statement = "SELECT * FROM user_part WHERE email = ?";
+        $result = $this->db->getData($statement, true, [$email]);
+        return $result ?: null;
     }
 } 

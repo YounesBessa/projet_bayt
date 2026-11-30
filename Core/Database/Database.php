@@ -35,11 +35,13 @@ class Database{
      *
      * @param string $statement
      * @param boolean $one
+     * @param array $values Valeurs liées aux paramètres (?) de la requête préparée
      * @return object || array
      */
-    public function getData(string $statement, bool $one = false)
+    public function getData(string $statement, bool $one = false, array $values = [])
     {
-        $query = $this->pdo->query($statement);
+        $query = $this->pdo->prepare($statement);
+        $query->execute($values);
 
         if ($one) {
             return $query->fetch(\PDO::FETCH_OBJ);
