@@ -6,3 +6,12 @@ Config/DbConfig.local.php
 Thumbs.db
 .idea/
 .vscode/
+
+# Local env, dependencies and OS files
+node_modules/
+*.log
+.env.local
+.env.*.local
+.env
+.env.production
+.env.development
