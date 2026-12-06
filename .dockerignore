@@ -1,0 +1,12 @@
+.git
+.github
+.idea
+.vscode
+docs
+storage/logs/*.log
+.env
+.env.*
+!.env.example
+Config/DbConfig.local.php
+compose*.yaml
+Dockerfile

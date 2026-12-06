@@ -1,0 +1,44 @@
+# Demo stack: PHP 8.4 + Apache (app) and MariaDB 11.8 (db).
+#   docker compose -f compose.demo.yaml up -d --build      -> http://localhost:4250
+#   docker compose -f compose.demo.yaml exec app php bin/reset.php   (wipe + reseed, e.g. nightly cron)
+name: bayt-demo
+
+services:
+  app:
+    build: .
+    image: bayt-app:demo
+    container_name: bayt-app
+    environment:
+      APP_DEMO: "${APP_DEMO:-1}"
+      MAIL_ENABLED: "${MAIL_ENABLED:-0}"
+      DB_HOST: db
+      DB_NAME: "${DB_NAME:-bayt}"
+      DB_USER: "${DB_USER:-bayt}"
+      DB_PASSWORD: "${DB_PASSWORD:-change-me}"
+    ports:
+      - "${APP_PORT:-4250}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mariadb:11.8
+    container_name: bayt-db
+    environment:
+      MARIADB_DATABASE: "${DB_NAME:-bayt}"
+      MARIADB_USER: "${DB_USER:-bayt}"
+      MARIADB_PASSWORD: "${DB_PASSWORD:-change-me}"
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      TZ: Europe/Paris
+    volumes:
+      - bayt-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  bayt-db-data:
