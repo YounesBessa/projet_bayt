@@ -8,6 +8,8 @@ use Core\Controller\Controller;
 class KidController extends Controller
 {
 
+    private $kidModel;
+
     public function __construct()
     {
         $this->kidModel = new KidModel();
@@ -27,15 +29,15 @@ class KidController extends Controller
             $kid = $this->encodeChars($data);
             $user_id = $_SESSION['user']['id'];
             /*    CLEAN XSS     */
-            $nom = $this->cleanXss($kid['nom']);
-            $prenom = $this->cleanXss($kid['prenom']);
-            $date_naissance = $this->cleanXss($kid['date_naissance']);
-            $prob_medicaux = $this->cleanXss($kid['prob_medicaux']);
-            $allergies = $this->cleanXss($kid['allergies']);
-            $personne_1 = $this->cleanXss($kid['personne_1']);
-            $personne_2 = $this->cleanXss($kid['personne_2']);
-            $tel_1 = $this->cleanXss($kid['tel_1']);
-            $tel_2 = $this->cleanXss($kid['tel_2']);
+            $nom = $this->cleanXss($kid['nom'] ?? '');
+            $prenom = $this->cleanXss($kid['prenom'] ?? '');
+            $date_naissance = $this->cleanXss($kid['date_naissance'] ?? '');
+            $prob_medicaux = $this->cleanXss($kid['prob_medicaux'] ?? '');
+            $allergies = $this->cleanXss($kid['allergies'] ?? '');
+            $personne_1 = $this->cleanXss($kid['personne_1'] ?? '');
+            $personne_2 = $this->cleanXss($kid['personne_2'] ?? '');
+            $tel_1 = $this->cleanXss($kid['tel_1'] ?? '');
+            $tel_2 = $this->cleanXss($kid['tel_2'] ?? '');
 
 
             /*    VERIFICATION TEXTE     */

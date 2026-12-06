@@ -9,6 +9,9 @@ use Core\Controller\Controller;
 class UserController extends Controller
 {
 
+    private $userModelParent;
+    private $userModelPro;
+
     public function __construct()
     {
         $this->userModelParent = new UserModelParent();
@@ -100,15 +103,15 @@ class UserController extends Controller
             $user = $this->encodeChars($data);
 
             /*    CLEAN XSS     */
-            $name = $this->cleanXss($user['nom']);
-            $firstname = $this->cleanXss($user['prenom']);
-            $entreprise = $this->cleanXss($user['nom_entreprise']);
-            $role = $this->cleanXss($user['role']);
-            $tel = $this->cleanXss($user['tel_portable']);
-            $tel2 = $this->cleanXss($user['tel_fixe']);
-            $email = $this->cleanXss($user['email']);
-            $password = $this->cleanXss($user['mot_de_passe']);
-            $password_confirm = $this->cleanXss($user['password_confirm']);
+            $name = $this->cleanXss($user['nom'] ?? '');
+            $firstname = $this->cleanXss($user['prenom'] ?? '');
+            $entreprise = $this->cleanXss($user['nom_entreprise'] ?? '');
+            $role = $this->cleanXss($user['role'] ?? '');
+            $tel = $this->cleanXss($user['tel_portable'] ?? '');
+            $tel2 = $this->cleanXss($user['tel_fixe'] ?? '');
+            $email = $this->cleanXss($user['email'] ?? '');
+            $password = $this->cleanXss($user['mot_de_passe'] ?? '');
+            $password_confirm = $this->cleanXss($user['password_confirm'] ?? '');
 
             /*    VERIFICATION TEXTE     */
             $errors = $this->validationText($errors, $name, 'nom', 2, 50);
@@ -227,13 +230,13 @@ class UserController extends Controller
             $user = $this->encodeChars($data);
 
             /*    CLEAN XSS     */
-            $name = $this->cleanXss($user['nom']);
-            $firstname = $this->cleanXss($user['prenom']);
-            $tel = $this->cleanXss($user['tel_portable']);
-            $tel2 = $this->cleanXss($user['tel_fixe']);
-            $email = $this->cleanXss($user['email']);
-            $password = $this->cleanXss($user['mot_de_passe']);
-            $password_confirm = $this->cleanXss($user['password_confirm']);
+            $name = $this->cleanXss($user['nom'] ?? '');
+            $firstname = $this->cleanXss($user['prenom'] ?? '');
+            $tel = $this->cleanXss($user['tel_portable'] ?? '');
+            $tel2 = $this->cleanXss($user['tel_fixe'] ?? '');
+            $email = $this->cleanXss($user['email'] ?? '');
+            $password = $this->cleanXss($user['mot_de_passe'] ?? '');
+            $password_confirm = $this->cleanXss($user['password_confirm'] ?? '');
 
             /*    VERIFICATION TEXTE     */
             $errors = $this->validationText($errors, $name, 'nom', 2, 50);

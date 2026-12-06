@@ -8,6 +8,8 @@ use App\Model\LocalisationModel;
 class LocalisationController extends Controller
 {
 
+    private $locaModel;
+
 
     public function __construct()
     {
@@ -26,8 +28,8 @@ class LocalisationController extends Controller
             http_response_code(403);
             die();
         }
-        $lat = $data['lat'];
-        $lon = $data['lon'];
+        $lat = $data['lat'] ?? null;
+        $lon = $data['lon'] ?? null;
         if (!empty($lat) && !empty($lon)) {
             $loca = $this->encodeChars($data);
 

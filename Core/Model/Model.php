@@ -16,6 +16,13 @@ class Model
 
     /**
      * Connexion à la BDD
+     *
+     * @var Database
+     */
+    protected $db;
+
+    /**
+     * Connexion à la BDD
      */
     public function __construct()
     {

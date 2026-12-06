@@ -45,10 +45,10 @@ the header and the login button.
 
 ## Tech stack
 
-- PHP 7.4+ (namespaces, PSR-4-like autoloader, PDO/MySQL)
+- PHP 8.1+ (tested on PHP 8.4; namespaces, PSR-4-like autoloader, PDO/MySQL)
 - Hand-made MVC: `Core/` (App, Autoloader, Controller, Model, Database), `App/`
   (controllers, models, views), a `switch` router in `Config/routeur.php`
-- JavaScript: jQuery, Leaflet 1.7, Nominatim API, Fetch
+- JavaScript: jQuery 3.8, Leaflet 1.9, Nominatim API, Fetch
 - HTML/CSS
 
 ## Project structure
@@ -66,7 +66,7 @@ database.sql              MySQL schema (user_part, user_pro, enfants)
 
 ## Running locally
 
-Requirements: PHP 7.4+ with `pdo_mysql`, MySQL or MariaDB.
+Requirements: PHP 8.1 or later (tested on 8.4) with `pdo_mysql`, MySQL or MariaDB.
 
 1. Create the database:
    ```bash
