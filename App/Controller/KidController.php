@@ -3,106 +3,72 @@
 namespace App\Controller;
 
 use App\Model\KidModel;
+use Core\Auth;
 use Core\Controller\Controller;
+use Core\Flash;
 
 class KidController extends Controller
 {
-
-    private $kidModel;
+    private KidModel $kidModel;
 
     public function __construct()
     {
         $this->kidModel = new KidModel();
-
-        // Pages réservées aux utilisateurs connectés
-        if (!(new UserController())->isLogged()) {
-            header('Location: index.php?page=log');
-            die();
-        }
+        $this->requireParent(); // pages réservées aux parents connectés
     }
 
-    public function addKid($data)
+    public function addKid(array $data): void
     {
-        $errors = array();
-        if (isset($data['nom']) && isset($data['prenom']) && isset($data['date_naissance']) && isset($data['personne_1']) /*&& isset($data['tel_1'])*/) {
+        $errors = [];
+        $kid = [];
 
-            $kid = $this->encodeChars($data);
-            $user_id = $_SESSION['user']['id'];
-            /*    CLEAN XSS     */
-            $nom = $this->cleanXss($kid['nom'] ?? '');
-            $prenom = $this->cleanXss($kid['prenom'] ?? '');
-            $date_naissance = $this->cleanXss($kid['date_naissance'] ?? '');
-            $prob_medicaux = $this->cleanXss($kid['prob_medicaux'] ?? '');
-            $allergies = $this->cleanXss($kid['allergies'] ?? '');
-            $personne_1 = $this->cleanXss($kid['personne_1'] ?? '');
-            $personne_2 = $this->cleanXss($kid['personne_2'] ?? '');
-            $tel_1 = $this->cleanXss($kid['tel_1'] ?? '');
-            $tel_2 = $this->cleanXss($kid['tel_2'] ?? '');
-
-
-            /*    VERIFICATION TEXTE     */
-            $errors = $this->validationText($errors, $nom, 'nom', 2, 25);
-            $errors = $this->validationText($errors, $prenom, 'prenom', 2, 25);
-            if (!empty($prob_medicaux)) {
-                $errors = $this->validationText($errors, $prob_medicaux, 'prob_medicaux', 5, 500);
-            }
-            if (!empty($allergies)) {
-                $errors = $this->validationText($errors, $allergies, 'allergies', 5, 500);
-            }
-            $errors = $this->validationText($errors, $personne_1, 'personne_1', 2, 25);
-            if (!empty($personne_2)) {
-                $errors = $this->validationText($errors, $personne_2, 'personne_2', 2, 25);
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            foreach (['nom', 'prenom', 'date_naissance', 'prob_medicaux', 'allergies', 'personne_1', 'tel_1', 'personne_2', 'tel_2'] as $field) {
+                $kid[$field] = $this->input($data, $field);
             }
 
+            $errors = $this->validationText($errors, $kid['nom'], 'nom', 2, 25);
+            $errors = $this->validationText($errors, $kid['prenom'], 'prenom', 2, 25);
 
-            /*      VERIFICATION TEL    */
-            if (!empty($personne_1)) {
-                if ($tel_1) {
-                    if (is_numeric($tel_1)) {
-                        if (mb_strlen($tel_1) != 10) {
-                            $errors['tel_1'] = 'Le numéro de téléphone doit comporter 10 chiffres.';
-                        }
-                    } else {
-                        $errors['tel_1'] = 'Veuillez rentrer un numéro de téléphone valide.';
-                    }
-                } else {
-                    $errors['tel_1'] = 'Veuillez renseigner un numéro de téléphone.';
+            $birth = \DateTimeImmutable::createFromFormat('!Y-m-d', $kid['date_naissance']);
+            if (!$birth || $birth->format('Y-m-d') !== $kid['date_naissance']) {
+                $errors['date_naissance'] = 'Veuillez renseigner une date de naissance.';
+            } elseif ($birth > new \DateTimeImmutable('today') || $birth < new \DateTimeImmutable('-18 years')) {
+                $errors['date_naissance'] = 'La date de naissance doit être passée et correspondre à un mineur.';
+            }
+
+            foreach (['prob_medicaux', 'allergies'] as $field) {
+                if (mb_strlen($kid[$field]) > 500) {
+                    $errors[$field] = 'Maximum 500 caractères.';
                 }
             }
 
-            if (!empty($personne_2)) {
-                if ($tel_2) {
-                    if (is_numeric($tel_2)) {
-                        if (mb_strlen($tel_2) != 10) {
-                            $errors['tel_2'] = 'Le numéro de téléphone doit comporter 10 chiffres.';
-                        }
-                    } else {
-                        $errors['tel_2'] = 'Veuillez rentrer un numéro de téléphone valide.';
-                    }
-                } else {
-                    $errors['tel_2'] = 'Veuillez renseigner un numéro de téléphone.';
-                }
+            $errors = $this->validationText($errors, $kid['personne_1'], 'personne_1', 2, 25);
+            $phone1 = normalize_phone($kid['tel_1']);
+            $phone1 === null ? $errors['tel_1'] = 'Veuillez renseigner un numéro à 10 chiffres.' : $kid['tel_1'] = $phone1;
+
+            if ($kid['personne_2'] !== '' || $kid['tel_2'] !== '') {
+                $errors = $this->validationText($errors, $kid['personne_2'], 'personne_2', 2, 25);
+                $phone2 = normalize_phone($kid['tel_2']);
+                $phone2 === null ? $errors['tel_2'] = 'Veuillez renseigner un numéro à 10 chiffres.' : $kid['tel_2'] = $phone2;
             }
 
-            /*   0 ERREUR   */
-            if (count($errors) === 0) {
-                $kid['user_id'] = $user_id;
-                // insertion BDD
+            if (!$errors) {
+                $kid['user_id'] = Auth::id();
                 $this->kidModel->create($kid);
-                header('Location: index.php?page=all_kid');
+                Flash::add('success', $kid['prenom'] . ' a bien été ajouté(e).');
+                $this->redirect('index.php?page=all_kid');
             }
         }
-        $this->render("kid", [
-            'errors' => $errors
-        ]);
+
+        $this->render('kid', ['title' => 'Ajouter un enfant', 'errors' => $errors, 'old' => $kid]);
     }
 
-    public function getAllKid()
+    public function getAllKid(): void
     {
-
-        $kids = $this->kidModel->ReadAll();
         $this->render('allKids', [
-            'kids' => $kids
+            'title' => 'Mes enfants',
+            'kids' => $this->kidModel->findByUser(Auth::id()),
         ]);
     }
 }

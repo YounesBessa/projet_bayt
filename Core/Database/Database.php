@@ -1,42 +1,44 @@
 <?php
 namespace Core\Database;
 
-class Database{
+class Database
+{
+    private static ?\PDO $shared = null;
 
-    private $host;
-    private $dbname;
-    private $user;
-    private $pass;
-    public $pdo;
-
+    public \PDO $pdo;
 
     /**
-     * Db connection
+     * Connexion PDO partagée (une seule connexion par requête HTTP).
      */
     public function __construct()
     {
-        require ROOT."Config/DbConfig.php";
-        $this->host = $config["dbHost"];
-        $this->dbname = $config["dbName"];
-        $this->user = $config["dbUser"];
-        $this->pass = $config["dbPassword"];
+        $this->pdo = self::connection();
+    }
 
-        try {
-            $this->pdo = new \PDO("mysql:host=$this->host;dbname=$this->dbname", $this->user, $this->pass);
-            $this->pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
-            $this->pdo->exec("SET NAMES UTF8");
-        } catch (\PDOException $e) {
-            return $e->getMessage();
+    public static function connection(): \PDO
+    {
+        if (self::$shared === null) {
+            $config = require ROOT . "Config/DbConfig.php";
+            $dsn = sprintf(
+                "mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4",
+                $config["dbHost"],
+                $config["dbPort"] ?? "3306",
+                $config["dbName"]
+            );
+            self::$shared = new \PDO($dsn, $config["dbUser"], $config["dbPassword"], [
+                \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+                \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_OBJ,
+            ]);
+            // NOW() côté SQL doit utiliser le même fuseau que PHP (les dates sont créées en PHP)
+            self::$shared->exec("SET time_zone = '" . date('P') . "'");
         }
+        return self::$shared;
     }
 
     /**
-     * Return data from Db
+     * Requête de lecture préparée.
      *
-     * @param string $statement
-     * @param boolean $one
-     * @param array $values Valeurs liées aux paramètres (?) de la requête préparée
-     * @return object || array
+     * @return object|array|false
      */
     public function getData(string $statement, bool $one = false, array $values = [])
     {
@@ -44,20 +46,23 @@ class Database{
         $query->execute($values);
 
         if ($one) {
-            return $query->fetch(\PDO::FETCH_OBJ);
+            return $query->fetch();
         }
-        return $query->fetchAll(\PDO::FETCH_OBJ);
+        return $query->fetchAll();
     }
 
     /**
-     * Enregistre des informations dans une table dans la BDD
-     *
-     * @param string $statement
-     * @param array $values
+     * Requête d'écriture préparée. Retourne le nombre de lignes affectées.
      */
-    public function postData(string $statement, array $values = [])
+    public function postData(string $statement, array $values = []): int
     {
         $prepare = $this->pdo->prepare($statement);
         $prepare->execute($values);
+        return $prepare->rowCount();
+    }
+
+    public function lastInsertId(): int
+    {
+        return (int) $this->pdo->lastInsertId();
     }
 }

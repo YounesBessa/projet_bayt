@@ -1,43 +1,37 @@
-<div class="wrap">
-    <div class="whoarewe">
-        <h2 class="whoarewe">Qui sommes nous ?</h2>
-        <p class="article">Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab, quia autem? Neque laborum necessitatibus expedita harum. Vel unde minima nesciunt quod molestiae dolor quibusdam iure cum repudiandae magni! Saepe, temporibus!</p>
+<?php
+$team = [
+    ['name' => 'Benjamin H.', 'role' => 'Chef de projet', 'github' => null],
+    ['name' => 'Allan L.', 'role' => 'Développeur back-end', 'github' => 'hhhallan'],
+    ['name' => 'Taïr F.', 'role' => 'Développeur back-end', 'github' => 'TairFall'],
+    ['name' => 'Younès B.', 'role' => 'Développeur front-end', 'github' => 'YounesBessa'],
+];
+?>
+<div class="page">
+    <header class="page-head page-head-center">
+        <div>
+            <p class="eyebrow">L'équipe</p>
+            <h1>Qui sommes-nous ?</h1>
+            <p class="lead">Quatre étudiants de la NFactory School à Rouen, réunis pendant trois semaines
+                autour d'un projet d'économie collaborative : faciliter la garde d'enfants entre voisins.</p>
+        </div>
+    </header>
+
+    <div class="team-grid">
+        <?php foreach ($team as $member) { ?>
+            <article class="card member">
+                <span class="avatar avatar-lg avatar-team" aria-hidden="true"><?= e(initials($member['name'])) ?></span>
+                <h2><?= e($member['name']) ?></h2>
+                <p class="muted"><?= e($member['role']) ?></p>
+                <?php if ($member['github']) { ?>
+                    <a href="https://github.com/<?= e($member['github']) ?>" target="_blank" rel="noopener">@<?= e($member['github']) ?></a>
+                <?php } ?>
+            </article>
+        <?php } ?>
     </div>
 
-    <h2 class="lekip">L'équipe</h2>
-    <!-- container ou table ? -->
-    <!-- problème d'allignement avec Tair -->
-    <div class="containerEquipe">
-        <div class="miniContainerEquipe">
-            <img id="photoProfil" src="../App/Views/assets/img/stonks_meme.jpg" alt="Younes">
-            <p class="nom">Younes Bessa</p>
-            <p class="roleteam">Développeur Front</p>
-        </div>
-
-        <div class="miniContainerEquipe">
-            <img id="photoProfil" src="../App/Views/assets/img/stonks_meme.jpg" alt="Benjamin">
-            <p class="nom">Benjamin Hervé</p>
-            <p class="roleteam">Chef de projet</p>
-        </div>
-
-        <div class="miniContainerEquipe">
-            <img id="photoProfil" src="../App/Views/assets/img/stonks_meme.jpg" alt="Allan">
-            <p class="nom">Allan Leblond</p>
-            <p class="roleteam">Développeur Back</p>
-        </div>
-
-        <div class="miniContainerEquipe">
-            <img id="photoProfil" src="../App/Views/assets/img/stonks_meme.jpg" alt="Tair">
-            <p class="nom">Taïr Fall</p>
-            <p class="roleteam">Développeur Back</p>
-        </div>
-    </div>
-
-    <h2>Nos coordonnées</h2>
-    <!-- note design -->
-    <!-- pour mobile : Ajouter une illustration dans fond bleu coordonnées -->
-    <div class="containerCoordonnees">
-        <p class="coordonnees">NFactorySchool <br> 24 Place Saint-Marc <br> 76000 Rouen <br> 02 35 70 04 04 <br> <a href="https://nfactory.school/">https://nfactory.school/</a></p>
-        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2594.4364328442134!2d1.0996354155321455!3d49.43846777934861!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47e0df1548cd768b%3A0x70b4b34959b1ec9f!2sNFactory%20School!5e0!3m2!1sfr!2sfr!4v1616005367736!5m2!1sfr!2sfr" width="200" height="200" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
-    </div>
+    <section class="card contact-card">
+        <h2>Nos coordonnées</h2>
+        <p>NFactory School<br>24 place Saint-Marc, 76000 Rouen<br>
+            <a href="https://nfactory.school/" target="_blank" rel="noopener">nfactory.school</a></p>
+    </section>
 </div>

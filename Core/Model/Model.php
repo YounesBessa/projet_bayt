@@ -6,110 +6,85 @@ use Core\Database\Database;
 
 class Model
 {
-
-    /**
-     * Nom de la table
-     *
-     * @var string
-     */
+    /** Nom de la table */
     protected $table;
 
-    /**
-     * Connexion à la BDD
-     *
-     * @var Database
-     */
+    /** Colonnes que create() accepte (liste blanche : les clés de formulaire ne deviennent plus des colonnes) */
+    protected array $fillable = [];
+
+    /** @var Database */
     protected $db;
 
-    /**
-     * Connexion à la BDD
-     */
     public function __construct()
     {
         $this->db = new Database();
     }
 
     /**
-     * Enregistre une ligne dans la BDD
-     *
-     * @param array $data
+     * Enregistre une ligne dans la BDD (seules les colonnes de $fillable sont prises en compte).
      */
-    public function create(array $data)
+    public function create(array $data): int
     {
-        // On récupère les informations d'un formulaire
-        // Ces informations sont dans le $_POST avec le name des input
-
-        // Les noms de colonnes viennent des clés du formulaire : on n'accepte que [a-zA-Z0-9_]
-        // et les valeurs passent par une requête préparée.
-        $statement = "INSERT INTO $this->table (";
-        $values = "VALUES (";
+        $columns = [];
         $params = [];
-        foreach ($data as $key => $value) {
-            if (!preg_match('/^[a-zA-Z0-9_]+$/', $key)) {
-                continue;
+        foreach ($this->fillable as $column) {
+            if (array_key_exists($column, $data)) {
+                $columns[] = "`$column`";
+                $params[] = ($data[$column] === '') ? null : $data[$column]; // champ optionnel vide => NULL
             }
-            $statement .= $key . ",";
-            $values .= "?,";
-            $params[] = ($value === '') ? null : $value; // champ optionnel vide => NULL
         }
-        $statement = substr($statement, 0, -1) . ") ";
-        $values = substr($values, 0, -1) . ")";
-
-        $statement .= $values;
-        $this->db->postData($statement, $params);
-
+        $placeholders = implode(',', array_fill(0, count($columns), '?'));
+        $this->db->postData("INSERT INTO `$this->table` (" . implode(',', $columns) . ") VALUES ($placeholders)", $params);
+        return $this->db->lastInsertId();
     }
 
     /**
-     * Récupère l'ensemble des informations d'une table dans la BDD
-     *
-     * @return array
+     * Met à jour les colonnes autorisées d'une ligne.
      */
+    public function updateById(int $id, array $data): void
+    {
+        $sets = [];
+        $params = [];
+        foreach ($this->fillable as $column) {
+            if (array_key_exists($column, $data)) {
+                $sets[] = "`$column` = ?";
+                $params[] = ($data[$column] === '') ? null : $data[$column];
+            }
+        }
+        if (!$sets) {
+            return;
+        }
+        $params[] = $id;
+        $this->db->postData("UPDATE `$this->table` SET " . implode(', ', $sets) . " WHERE id = ?", $params);
+    }
+
     public function readAll(): array
     {
-        return $this->db->getData("SELECT * FROM $this->table");
+        return $this->db->getData("SELECT * FROM `$this->table`");
     }
 
-    /**
-     * Récupère une ligne d'une table dans la BDD
-     *
-     * @param integer $id
-     * @return object|null
-     */
     public function readOne(int $id): ?object
     {
-        $result = $this->db->getData("SELECT * FROM $this->table WHERE id = ?", true, [$id]);
+        $result = $this->db->getData("SELECT * FROM `$this->table` WHERE id = ?", true, [$id]);
         return $result ?: null;
     }
 
-    /**
-     * Supprime une ligne d'une table dans la BDD
-     *
-     * @param int $id
-     * @return void
-     */
-    public function delete(int $id)
+    public function delete(int $id): void
     {
-        $statement = "DELETE FROM $this->table WHERE id = ?";
-        $this->db->postData($statement, [$id]);
+        $this->db->postData("DELETE FROM `$this->table` WHERE id = ?", [$id]);
     }
 
     /**
-     * Récupère l'id d'un utilisateur en fonction de son email
-     *
-     * @param string $string
-     * @return object
+     * Récupère un utilisateur en fonction de son e-mail (tables user_part / user_pro).
      */
-    public function getIdByMail(string $string)
+    public function getUserByEmail(string $email): ?object
     {
-        return $this->db->getData("SELECT id FROM $this->table WHERE email = ?", false, [$string]);
+        $result = $this->db->getData("SELECT * FROM `$this->table` WHERE email = ?", true, [$email]);
+        return $result ?: null;
     }
 
-    public function update($loca)
+    public function emailExists(string $email): bool
     {
-        $id = $_SESSION['user']['id'];
-
-        $statement = "UPDATE user_pro SET lat = ?, lon = ? WHERE id = ?";
-        $this->db->postData($statement, [$loca['lat'], $loca['lon'], $id]);
+        return (bool) $this->db->getData("SELECT id FROM `$this->table` WHERE email = ?", true, [$email]);
     }
 }

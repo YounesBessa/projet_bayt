@@ -1,17 +1,18 @@
 <?php
 namespace Core\Autoloader;
 
-class Autoloader{
-
-
+class Autoloader
+{
     public static function autoload($class)
     {
-        $class = str_replace('\\', '/', $class);
-        require_once ROOT."$class.php";
+        $file = ROOT . str_replace('\\', '/', $class) . '.php';
+        if (is_file($file)) {
+            require_once $file;
+        }
     }
 
     public static function register()
     {
-        spl_autoload_register(array(__CLASS__,'autoload'));
+        spl_autoload_register([__CLASS__, 'autoload']);
     }
 }

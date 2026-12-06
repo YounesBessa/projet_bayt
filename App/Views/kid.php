@@ -1,91 +1,65 @@
-<?php
-    $day = new DateTime();
-?>
+<?php $value = static fn (string $key): string => e($old[$key] ?? ''); ?>
+<div class="page page-narrow">
+    <a class="back-link" href="index.php?page=all_kid">← Mes enfants</a>
+    <div class="card">
+        <h1>Ajouter un enfant</h1>
+        <p class="muted">Ces informations sont transmises au professionnel qui garde votre enfant.</p>
 
-<div class="formcontainer">
+        <form action="index.php?page=kid" method="post" class="form-grid" novalidate>
+            <?= csrf_field() ?>
+            <label class="field">
+                <span>Prénom</span>
+                <input type="text" name="prenom" required maxlength="25" value="<?= $value('prenom') ?>">
+                <?= field_error($errors, 'prenom') ?>
+            </label>
+            <label class="field">
+                <span>Nom</span>
+                <input type="text" name="nom" required maxlength="25" value="<?= $value('nom') ?>">
+                <?= field_error($errors, 'nom') ?>
+            </label>
+            <label class="field">
+                <span>Date de naissance</span>
+                <input type="date" name="date_naissance" required max="<?= e(date('Y-m-d')) ?>" value="<?= $value('date_naissance') ?>">
+                <?= field_error($errors, 'date_naissance') ?>
+            </label>
+            <span></span>
+            <label class="field">
+                <span>Problèmes médicaux <small class="muted">(optionnel)</small></span>
+                <textarea name="prob_medicaux" rows="3" maxlength="500" placeholder="Séparez-les par des virgules"><?= $value('prob_medicaux') ?></textarea>
+                <?= field_error($errors, 'prob_medicaux') ?>
+            </label>
+            <label class="field">
+                <span>Allergies <small class="muted">(optionnel)</small></span>
+                <textarea name="allergies" rows="3" maxlength="500" placeholder="Séparez-les par des virgules"><?= $value('allergies') ?></textarea>
+                <?= field_error($errors, 'allergies') ?>
+            </label>
 
-    <form action="index.php?page=kid" method="post">
-        <h1 class="formtitle">Enfant</h1>
+            <h2 class="field-full">Personnes à contacter en cas d'urgence</h2>
+            <label class="field">
+                <span>Personne 1</span>
+                <input type="text" name="personne_1" required maxlength="25" value="<?= $value('personne_1') ?>">
+                <?= field_error($errors, 'personne_1') ?>
+            </label>
+            <label class="field">
+                <span>Téléphone</span>
+                <input type="tel" name="tel_1" required placeholder="06 12 34 56 78" value="<?= $value('tel_1') ?>">
+                <?= field_error($errors, 'tel_1') ?>
+            </label>
+            <label class="field">
+                <span>Personne 2 <small class="muted">(optionnel)</small></span>
+                <input type="text" name="personne_2" maxlength="25" value="<?= $value('personne_2') ?>">
+                <?= field_error($errors, 'personne_2') ?>
+            </label>
+            <label class="field">
+                <span>Téléphone <small class="muted">(optionnel)</small></span>
+                <input type="tel" name="tel_2" value="<?= $value('tel_2') ?>">
+                <?= field_error($errors, 'tel_2') ?>
+            </label>
 
-        <!-- NOM -->
-        <div class="names">
-            <div class="surname">
-                <label for="nom">Nom:</label><br>
-                <input type="text" name="nom"><br>
-                <span class="error"><?php if(!empty($errors['nom'])) { echo $errors['nom']; } ?></span>
+            <div class="field-full form-actions">
+                <span></span>
+                <button type="submit" class="btn">Enregistrer</button>
             </div>
-
-            <!-- PRENOM -->
-            <div class="name">
-                <label for="prenom">Prénom:</label><br>
-                <input type="text" name="prenom"><br>
-                <span class="error"><?php if(!empty($errors['prenom'])) { echo $errors['prenom']; } ?></span>
-            </div>
-        </div>
-
-        <!-- DATE DE NAISSANCE -->
-        <div class="birthdate">
-            <label for="date_naissance">Date de naissance:</label><br>
-            <input type="date" name="date_naissance"
-                   max="<?= date_format($day, 'Y-m-d'); ?>">
-        </div>
-
-        <div class="infoKid">
-            <p>Si plusieurs allergies ou problèmes médicaux, séparez-les par des virgules (,).</p>
-        </div>
-
-        <!-- PROBLEMES MEDICAUX -->
-        <div class="health">
-            <div class="medicalissues">
-                <label for="prob_medicaux">Problèmes médicaux:</label><br>
-                <textarea name="prob_medicaux" cols="30" rows="10"></textarea><br>
-                <span class="error"><?php if(!empty($errors['prob_medicaux'])) { echo $errors['prob_medicaux']; } ?></span>
-            </div>
-
-            <!-- ALLERGIES -->
-            <div class="allergies">
-                <label for="allergies">Allergies:</label><br>
-                <textarea name="allergies" cols="30" rows="10"></textarea><br>
-                <span class="error"><?php if(!empty($errors['allergies'])) { echo $errors['allergies']; } ?></span>
-            </div>
-        </div>
-
-        <h2 class="emergencytitle">Personnes à contacter en cas d'urgence</h2>
-        <!-- PERSONNE 1 -->
-        <div class="emergencypeople">
-            <div class="personne1">
-                <label for="personne_1">Personne 1:</label><br>
-                <input type="text" name="personne_1"><br>
-                <span class="error"><?php if(!empty($errors['personne_1'])) { echo $errors['personne_1']; } ?></span>
-            </div>
-
-            <!-- PERSONNE 2 -->
-            <div class="personne2">
-                <label for="personne_2">Personne 2: <span class="little">(optionnel)</span></label><br>
-                <input type="text" name="personne_2"><br>
-                <span class="error"><?php if(!empty($errors['personne_2'])) { echo $errors['personne_2']; } ?></span>
-            </div>
-        </div>
-
-        <!-- NUMERO DE TELEPHONE PERSONNE 1 -->
-        <div class="emergencycontacts">
-            <div class="contact1">
-                <label for="tel_1">Numéro de portable:</label><br>
-                <input type="tel" name="tel_1"><br>
-                <span class="error"><?php if(!empty($errors['tel_1'])) { echo $errors['tel_1']; } ?></span>
-            </div>
-
-            <!-- NUMERO DE TELEPHONE PERSONNE 2 -->
-            <div class="contact2">
-                <label for="tel_2">Numéro de portable: <span class="little">(optionnel)</span></label><br>
-                <input type="tel" name="tel_2"><br>
-                <span class="error"><?php if(!empty($errors['tel_2'])) { echo $errors['tel_2']; } ?></span>
-            </div>
-        </div>
-
-        <div class="btnvalidate">
-<!--            <input class="submitbtn" type="submit" name="submit" value="Valider">-->
-            <button class="buttonz"> Enregistrer </button>
-        </div>
-    </form>
+        </form>
+    </div>
 </div>
