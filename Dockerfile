@@ -1,4 +1,4 @@
-FROM php:8.4-apache
+FROM php:8.6-apache
 
 # PDO MySQL + production php.ini
 RUN docker-php-ext-install pdo_mysql \
