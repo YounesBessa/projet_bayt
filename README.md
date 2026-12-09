@@ -76,7 +76,7 @@ bin/migrate.php         upgrade a 2021 database (migrations/*.sql)
 database.sql            current schema
 migrations/             phone numbers as strings, decode HTML-encoded data, bookings
 tests/run.php           dependency-free unit tests (helpers, CSRF, mailer)
-Dockerfile, compose.demo.yaml, docker/   demo image (php:8.4-apache) + MariaDB 11.8
+Dockerfile, compose.demo.yaml, docker/   demo image (php:8.4-apache) + MariaDB 12.3
 ```
 </details>
 

@@ -1,4 +1,4 @@
-# Demo stack: PHP 8.4 + Apache (app) and MariaDB 11.8 (db).
+# Demo stack: PHP 8.4 + Apache (app) and MariaDB 12.3 (db).
 #   docker compose -f compose.demo.yaml up -d --build      -> http://localhost:4250
 #   docker compose -f compose.demo.yaml exec app php bin/reset.php   (wipe + reseed, e.g. nightly cron)
 name: bayt-demo
@@ -23,7 +23,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: mariadb:11.8
+    image: mariadb:12.3
     container_name: bayt-db
     environment:
       MARIADB_DATABASE: "${DB_NAME:-bayt}"
