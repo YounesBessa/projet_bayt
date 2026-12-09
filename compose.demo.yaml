@@ -26,6 +26,8 @@ services:
     image: mariadb:12.3
     container_name: bayt-db
     environment:
+      # Upgrades the system tables when an existing volume comes from an older MariaDB
+      MARIADB_AUTO_UPGRADE: "1"
       MARIADB_DATABASE: "${DB_NAME:-bayt}"
       MARIADB_USER: "${DB_USER:-bayt}"
       MARIADB_PASSWORD: "${DB_PASSWORD:-change-me}"
