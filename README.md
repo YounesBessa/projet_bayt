@@ -2,7 +2,7 @@
 
 A childcare marketplace: parents find nurseries, childminders and babysitters on a map, book a time slot for their child, and both sides track bookings, invoices and payments.
 
-<!-- DEMO: https://... -->
+**Live demo:** https://bayt.demo.younesbessa.com (demo account in “Run it locally”, data resets nightly)
 
 ![BAYT home page: search form, list of professionals and map of Rouen](docs/screenshots/main.webp)
 
